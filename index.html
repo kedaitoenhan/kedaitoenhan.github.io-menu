@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu & Aplikasi Kasir - Kedai Toean Wan</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            /* MENGUBAH TEMA MENJADI HIJAU MODERN & PREMIUM */
+            --primary-color: #1b4332;
+            --accent-color: #2d6a4f;
+            --secondary-color: #52b788;
+            --bg-color: #f4f9f4;
+            --card-bg: #FFFFFF;
+            --text-dark: #112211;
+            --shadow: 0 8px 24px rgba(45, 106, 79, 0.08);
+            --danger-color: #2b9348; /* Mengubah warna merah/alert menjadi hijau tegas */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            padding-bottom: 140px; /* Jarak pas untuk floating bar */
+        }
+
+        .brand-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .brand-header h1 {
+            font-size: 26px;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+            font-weight: 800;
+        }
+
+        /* -----------------------------------------------------------
+           FITUR SCAN BARCODE YANG DIPERKEREN (MODERN GLASSMORPHISM)
+        -------------------------------------------------------------- */
+        .qr-generator-box {
+            background: linear-gradient(145deg, #ffffff, #f0f7f4);
+            max-width: 380px;
+            margin: -20px auto 25px auto;
+            padding: 25px 20px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(27, 67, 50, 0.12);
+            border: 1px solid rgba(82, 183, 136, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .qr-generator-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-color));
+        }
+
+        .qr-generator-box h4 {
+            font-size: 15px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+            padding: 12px;
+            background: white;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 2px dashed rgba(45, 106, 79, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        #qrcode:hover {
+            transform: scale(1.03);
+        }
+
+        .url-badge {
+            background: rgba(82, 183, 136, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 5px;
+            max-width: 90%;
+        }
+
+        #currentUrl {
+            color: var(--accent-color);
+            font-weight: 600;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        /* LIVE SEARCH & CATEGORIES */
+        .search-container {
+            max-width: 600px;
+            margin: 15px auto;
+            padding: 0 20px;
+        }
+        .search-box {
+            width: 100%;
+            padding: 14px 22px;
+            border: 1px solid rgba(45, 106, 79, 0.15);
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .search-box:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.2);
+        }
+        .category-nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 20px;
+            scrollbar-width: none;
+        }
+        .category-nav::-webkit-scrollbar { display: none; }
+        .category-btn {
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+            border: 1px solid rgba(27, 67, 50, 0.2);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .category-btn.active, .category-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* MENU GRID ARCHITECTURE */
+        .menu-container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .category-section { margin-bottom: 30px; }
+        .category-title {
+            font-size: 16px;
+            border-left: 5px solid var(--secondary-color);
+            padding-left: 8px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .menu-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+        .menu-info h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+        .menu-price {
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+        .badge-new {
+            background: var(--secondary-color);
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+        .btn-tambah {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-tambah:hover {
+            background-color: var(--primary-color);
+        }
+
+        /* FLOATING CART BAR */
+        .cart-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -8px 30px rgba(27, 67, 50, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 700px;
+            margin: 0 auto;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 99;
+            border: 1px solid rgba(82, 183, 136, 0.15);
+        }
+        .cart-actions { display: flex; gap: 10px; }
+        .btn-reset {
+            background-color: #757575;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-bayar {
+            background-color: #2d6a4f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-bayar:hover {
+            background-color: #1b4332;
+        }
+
+        /* POPUP QRIS MODAL & BILLING DETAILS */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(11, 34, 17, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .bill-table {
+            width: 100%;
+            margin: 15px 0;
+            font-size: 14px;
+            border-collapse: collapse;
+        }
+        .bill-table td { padding: 6px 0; text-align: left; }
+        .bill-table td:last-child { text-align: right; }
+        
+        /* Mengubah warna teks informasi pajak/mercon menjadi hijau */
+        #billPajak {
+            color: #2d6a4f !important;
+            font-weight: 600;
+        }
+        
+        .qris-img {
+            width: 180px;
+            height: 180px;
+            margin: 10px auto;
+            border: 3px solid var(--primary-color);
+            border-radius: 8px;
+        }
+        .btn-close {
+            background: #2d6a4f; /* Diubah dari merah menjadi hijau */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 12px;
+            transition: background 0.2s;
+        }
+        .btn-close:hover {
+            background: #1b4332;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand-header">
+        <h1>KEDAI TOEAN HAN</h1>
+        <p>Menu Digital & Kasir</p>
+    </div>
+
+    <div class="qr-generator-box">
+        <h4>✨ Scan Barcode Menu ✨</h4>
+        <div id="qrcode"></div>
+        <div>
+            <div class="url-badge">
+                <small id="currentUrl"></small>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchBar" class="search-box" placeholder="Cari hidangan favorit Anda..." onkeyup="filterMenu()">
+    </div>
+
+    <div class="category-nav">
+        <button class="category-btn active" onclick="filterCategory('all')">Semua Menu</button>
+        <button class="category-btn" onclick="filterCategory('nasi')">Nasi</button>
+        <button class="category-btn" onclick="filterCategory('non-nasi')">Non Nasi & Mie</button>
+        <button class="category-btn" onclick="filterCategory('gorengan')">Gorengan</button>
+        <button class="category-btn" onclick="filterCategory('roti')">Roti</button>
+        <button class="category-btn" onclick="filterCategory('manis')">Manis</button>
+        <button class="category-btn" onclick="filterCategory('dimsum-kukus')">Dimsum Kukus</button>
+        <button class="category-btn" onclick="filterCategory('dimsum-goreng')">Dimsum Goreng</button>
+        <button class="category-btn" onclick="filterCategory('kopi')">Kopi</button>
+        <button class="category-btn" onclick="filterCategory('non-kopi')">Non Kopi</button>
+        <button class="category-btn" onclick="filterCategory('extra')">Extra / Sate</button>
+    </div>
+
+    <div class="menu-container" id="menuContent"></div>
+
+    <div class="cart-bar">
+        <div>
+            <span style="font-size: 12px; color:#666;">Estimasi Total (Sebelum Pajak):</span>
+            <div id="totalBelanja" style="font-size: 18px; font-weight: bold; color: var(--accent-color);">Rp 0</div>
+        </div>
+        <div class="cart-actions">
+            <button class="btn-reset" onclick="resetPesanan()">Reset</button>
+            <button class="btn-bayar" onclick="bukaModalQRIS()">Bayar QRIS</button>
+        </div>
+    </div>
+
+    <div class="modal" id="qrisModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 5px; color: var(--primary-color);">STRUK NOTA PEMBAYARAN</h3>
+            <p style="font-size: 12px; color: #777;">Kedai Toean Wan Transmart</p>
+            <hr style="margin: 10px 0; border: 0; border-top: 1px dashed #ccc;">
+            
+            <table class="bill-table">
+                <tr>
+                    <td>Total Harga Menu</td>
+                    <td id="billTotalAwal">Rp 0</td>
+                </tr>
+                <tr>
+                    <td>Pajak PB1 (11%)</td>
+                    <td id="billPajak">Rp 0</td>
+                </tr>
+                <tr style="font-weight: bold; font-size: 16px; border-top: 1px solid #eee;">
+                    <td>Total Bayar</td>
+                    <td id="billTotalAkhir" style="color: #2d6a4f;">Rp 0</td>
+                </tr>
+            </table>
+
+            <div style="background: #f4f9f4; padding: 10px; border-radius: 8px; border: 1px solid rgba(82, 183, 136, 0.2);">
+                <p style="font-weight: bold; font-size: 13px; color: var(--primary-color); margin-bottom: 5px;">GPN - QRIS DINAMIS INTERNASIONAL</p>
+                <img class="qris-img" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=QRIS_KEDAI_TOEAN_WAN_VERIFIED" alt="QRIS Code">
+            </div>
+            
+            <p style="font-size: 11px; color: #666; margin-top: 8px;">Mendukung: BCA Mobile, OVO, Dana, GoPay, LinkAja, ShopeePay.</p>
+            <button class="btn-close" onclick="tutupModalQRIS()">Selesai Pembayaran</button>
+        </div>
+    </div>
+
+<script>
+    // DATABASE BERHASIL DIPERTAHANKAN 100%
+    const menuData = [
+        // NASI
+        { name: "Nasi Oseng Daging Mercon + Telur", price: 30000, cat: "nasi" },
+        { name: "Nasi Cumi Toean + Telur", price: 30000, cat: "nasi" },
+        { name: "Nasi Ayam Panggang Jukgor", price: 28000, cat: "nasi" },
+        { name: "Nasi Ayam Sambal Matah", price: 25000, cat: "nasi" },
+        { name: "Nasi Ayam Lada Hitam", price: 25000, cat: "nasi" },
+        { name: "Nasi Ayam Sambal Ijo", price: 20000, cat: "nasi" },
+        { name: "Nasi Goreng Bawang", price: 20000, cat: "nasi" },
+        { name: "Nasi Goreng Toean", price: 25000, cat: "nasi" },
+        { name: "Nasi Goreng Seafood", price: 25000, cat: "nasi" },
+
+        // NON NASI
+        { name: "Mie Pangsit Chili Oil", price: 15000, cat: "non-nasi" },
+        { name: "Mie Yamin Manis", price: 15000, cat: "non-nasi", isNew: true },
+        { name: "Pangsit Goreng Chili Oil", price: 16000, cat: "non-nasi" },
+        { name: "Pangsit Ayam Kuah", price: 16000, cat: "non-nasi" },
+        { name: "Kwetiau Goreng Ayam", price: 20000, cat: "non-nasi" },
+        { name: "Kwetiau Goreng Seafood", price: 25000, cat: "non-nasi" },
+        { name: "Indomie", price: 12000, cat: "non-nasi" },
+        { name: "Indomie Telur", price: 15000, cat: "non-nasi" },
+
+        // GORENGAN
+        { name: "Pisang Wijen Srikaya", price: 15000, cat: "gorengan" },
+        { name: "Pisang Goreng Wijen", price: 13000, cat: "gorengan" },
+        { name: "Bakwan Jagung", price: 13000, cat: "gorengan" },
+        { name: "Bakwan Sayur", price: 13000, cat: "gorengan" },
+        { name: "Tempe Mendoan", price: 13000, cat: "gorengan" },
+        { name: "Cireng Rujak", price: 16000, cat: "gorengan" },
+        { name: "Cireng Isi Ayam", price: 20000, cat: "gorengan" },
+        { name: "Kentang Goreng", price: 20000, cat: "gorengan" },
+        { name: "Tahu Cabe Garam", price: 20000, cat: "gorengan" },
+        { name: "Otak-Otak Goreng", price: 20000, cat: "gorengan" },
+        { name: "Chicken Wings + Kentang", price: 25000, cat: "gorengan" },
+        { name: "Potato Sticky", price: 25000, cat: "gorengan", isNew: true },
+        { name: "Mix Platter", price: 27000, cat: "gorengan" },
+
+        // ROTI
+        { name: "Roti Gandum Serikaya Toean", price: 15000, cat: "roti" },
+        { name: "Roti Kukus Butter", price: 10000, cat: "roti" },
+        { name: "Roti Kukus (Choco Crunchy, Sarikaya, Hazelnut, Strawberry, Blueberry)", price: 14000, cat: "roti" },
+        { name: "Roti Bakar (Choco Crunchy, Sarikaya, Strawberry, Blueberry)", price: 13000, cat: "roti" },
+
+        // MANIS
+        { name: "Ais Krim Roti", price: 10000, cat: "manis" },
+        { name: "Ais Krim Roti Milo", price: 13000, cat: "manis" },
+        { name: "Pisang Goreng Cokelat Keju", price: 20000, cat: "manis" },
+
+        // DIMSUM KUKUS
+        { name: "Siomay Ayam (Kukus)", price: 17000, cat: "dimsum-kukus" },
+        { name: "Siomay Udang (Kukus)", price: 17000, cat: "dimsum-kukus" },
+        { name: "Lumpia Kulit Tahu Udang (Kukus)", price: 17000, cat: "dimsum-kukus" },
+        { name: "Lumpia Kulit Tahu Ayam (Kukus)", price: 17000, cat: "dimsum-kukus" },
+
+        // DIMSUM GORENG
+        { name: "Pangsit Udang (Goreng)", price: 17000, cat: "dimsum-goreng" },
+        { name: "Pangsit Ayam (Goreng)", price: 17000, cat: "dimsum-goreng" },
+        { name: "Lumpia Kulit Tahu Ayam (Goreng)", price: 17000, cat: "dimsum-goreng" },
+        { name: "Lumpia Kulit Tahu Udang (Goreng)", price: 17000, cat: "dimsum-goreng" },
+
+        // KOPI
+        { name: "Kopi Toean (Panas)", price: 16000, cat: "kopi" },
+        { name: "Ais Kopi Toean (Dingin)", price: 24000, cat: "kopi" },
+        { name: "Ais Kopi Toean II (Dingin)", price: 28000, cat: "kopi" },
+        { name: "Ais Kopi Nona (Dingin)", price: 28000, cat: "kopi" },
+        { name: "Ais Kopi Butterscotch (Dingin)", price: 28000, cat: "kopi" },
+        { name: "Ais Neslo (Panas)", price: 23000, cat: "kopi" },
+        { name: "Americano (Panas/Dingin)", price: 23000, cat: "kopi" },
+        { name: "Americano Black Peach (Dingin)", price: 24000, cat: "kopi" },
+        { name: "Americano Black Lychee (Dingin)", price: 24000, cat: "kopi" },
+        { name: "Vietnam Drip (Panas)", price: 21000, cat: "kopi" },
+        { name: "Iced Cafe Latte (Dingin)", price: 23000, cat: "kopi" },
+        { name: "Caramel Macchiato (Dingin)", price: 26000, cat: "kopi" },
+        { name: "Vanilla Latte (Dingin)", price: 26000, cat: "kopi" },
+        { name: "Japanese Iced Coffee (Dingin)", price: 25000, cat: "kopi" },
+        { name: "Kopi Tubruk (Panas)", price: 12000, cat: "kopi" },
+
+        // NON KOPI
+        { name: "Milo Kaw (Panas/Dingin)", price: 18000, cat: "non-kopi" },
+        { name: "Milo Float (Dingin)", price: 21000, cat: "non-kopi" },
+        { name: "Ais Coklat Roti (Dingin)", price: 21000, cat: "non-kopi" },
+        { name: "Ais Coklat Float (Dingin)", price: 21000, cat: "non-kopi" },
+        { name: "Coklat Chai (Panas/Dingin)", price: 21000, cat: "non-kopi" },
+        { name: "Teh Tarik (Dingin)", price: 16000, cat: "non-kopi" },
+        { name: "Thai Tea (Dingin)", price: 21000, cat: "non-kopi" },
+        { name: "Thai Tea Coklat (Dingin)", price: 23000, cat: "non-kopi" },
+        { name: "Thai Tea Milo (Dingin)", price: 23000, cat: "non-kopi" },
+        { name: "Red Velvet (Dingin)", price: 23000, cat: "non-kopi" },
+        { name: "Matcha (Dingin)", price: 23000, cat: "non-kopi" },
+        { name: "Leci Yakult (Dingin)", price: 23000, cat: "non-kopi" },
+        { name: "Jeruk Peras (Panas/Dingin)", price: 16000, cat: "non-kopi" },
+        { name: "Lemon Tea (Panas/Dingin)", price: 16000, cat: "non-kopi" },
+        { name: "Josu (Dingin)", price: 14000, cat: "non-kopi" },
+        { name: "Mangsu (Dingin)", price: 14000, cat: "non-kopi" },
+        { name: "Soda Susu (Dingin)", price: 18000, cat: "non-kopi" },
+        { name: "Badak Sarsaparilla (Dingin)", price: 23000, cat: "non-kopi" },
+        { name: "Fanta Float (Dingin)", price: 15000, cat: "non-kopi" },
+        { name: "Cola Float (Dingin)", price: 15000, cat: "non-kopi" },
+        { name: "Lychee Mojito (Dingin)", price: 25000, cat: "non-kopi" },
+        { name: "Strawberry Mojito (Dingin)", price: 25000, cat: "non-kopi" },
+
+        // EXTRA
+        { name: "Sate Taichan (Isi 5 Tusuk)", price: 15000, cat: "extra" },
+        { name: "Extra Lontong", price: 3000, cat: "extra" },
+        { name: "Extra Nasi", price: 4000, cat: "extra" },
+        { name: "Extra Telur", price: 5000, cat: "extra" },
+        { name: "Extra Es Batu", price: 2000, cat: "extra" }
+    ];
+
+    const categories = {
+        "nasi": "Aneka Nasi",
+        "non-nasi": "Non Nasi & Mie",
+        "gorengan": "Gorengan / Cemilan",
+        "roti": "Menu Roti",
+        "manis": "Menu Manis",
+        "dimsum-kukus": "Dimsum Kukus",
+        "dimsum-goreng": "Dimsum Goreng",
+        "kopi": "Kopi Klasik & Modern",
+        "non-kopi": "Minuman Non Kopi",
+        "extra": "Extra Tambahan"
+    };
+
+    let totalHargaPesanan = 0;
+
+   window.onload = function() {
+    // GANTI link di bawah ini dengan link portofolio, link github, atau link tiruan menu kamu
+    const manualUrl = "https://kedaitoeanhan.github.io/menu"; 
+    
+    document.getElementById('currentUrl').innerText = manualUrl;
+    
+    new QRCode(document.getElementById("qrcode"), {
+        text: manualUrl, // Sekarang barcode akan selalu berisi link bersih ini
+        width: 130,
+        height: 130,
+        colorDark : "#1b4332",
+        colorLight : "#ffffff"
+    });
+    }
+
+    function generateMenu(filteredData) {
+        const container = document.getElementById('menuContent');
+        container.innerHTML = '';
+
+        for (let catKey in categories) {
+            const items = filteredData.filter(item => item.cat === catKey);
+            if (items.length > 0) {
+                let section = document.createElement('div');
+                section.className = 'category-section';
+                section.innerHTML = `<h2 class="category-title">${categories[catKey]}</h2>`;
+                
+                let grid = document.createElement('div');
+                grid.className = 'menu-grid';
+
+                items.forEach(item => {
+                    let card = document.createElement('div');
+                    card.className = 'menu-card';
+                    card.innerHTML = `
+                        <div class="menu-info">
+                            <h3>${item.name}${item.isNew ? '<span class="badge-new">NEW</span>' : ''}</h3>
+                            <span class="menu-price">Rp ${(item.price).toLocaleString('id-ID')}</span>
+                        </div>
+                        <button class="btn-tambah" onclick="tambahKePesanan(${item.price})">+ Tambah</button>
+                    `;
+                    grid.appendChild(card);
+                });
+                section.appendChild(grid);
+                container.appendChild(section);
+            }
+        }
+    }
+
+    function tambahKePesanan(harga) {
+        totalHargaPesanan += harga;
+        document.getElementById('totalBelanja').innerText = "Rp " + totalHargaPesanan.toLocaleString('id-ID');
+    }
+
+    function resetPesanan() {
+        totalHargaPesanan = 0;
+        document.getElementById('totalBelanja').innerText = "Rp 0";
+    }
+
+    function bukaModalQRIS() {
+        if(totalHargaPesanan <= 0) {
+            alert("Keranjang belanja masih kosong!");
+            return;
+        }
+        
+        let pajak = totalHargaPesanan * 0.11;
+        let totalBayar = totalHargaPesanan + pajak;
+
+        document.getElementById('billTotalAwal').innerText = "Rp " + totalHargaPesanan.toLocaleString('id-ID');
+        document.getElementById('billPajak').innerText = "Rp " + pajak.toLocaleString('id-ID');
+        document.getElementById('billTotalAkhir').innerText = "Rp " + totalBayar.toLocaleString('id-ID');
+        
+        document.getElementById('qrisModal').style.display = 'flex';
+    }
+
+    function tutupModalQRIS() {
+        document.getElementById('qrisModal').style.display = 'none';
+        resetPesanan();
+    }
+
+    function filterCategory(category) {
+        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+        if(event) event.target.classList.add('active');
+        document.getElementById('searchBar').value = '';
+
+        if (category === 'all') generateMenu(menuData);
+        else generateMenu(menuData.filter(item => item.cat === category));
+    }
+
+    function filterMenu() {
+        const keyword = document.getElementById('searchBar').value.toLowerCase();
+        generateMenu(menuData.filter(item => item.name.toLowerCase().includes(keyword)));
+    }
+
+    generateMenu(menuData);
+</script>
+</body>
+</html>
