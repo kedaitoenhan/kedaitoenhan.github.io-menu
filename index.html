@@ -529,21 +529,20 @@
 
     let totalHargaPesanan = 0;
 
-   window.onload = function() {
-    // GANTI link di bawah ini dengan link portofolio, link github, atau link tiruan menu kamu
-    const manualUrl = "https://kedaitoeanhan.github.io/menu"; 
+  window.onload = function() {
+    // LINK TELAH DIPERBARUI KE ALAMAT UTAMA RESMI
+    const manualUrl = "https://kedaitoenhan.github.io/"; 
     
     document.getElementById('currentUrl').innerText = manualUrl;
     
     new QRCode(document.getElementById("qrcode"), {
-        text: manualUrl, // Sekarang barcode akan selalu berisi link bersih ini
+        text: manualUrl, // Sekarang barcode otomatis mengarah ke https://kedaitoenhan.github.io/
         width: 130,
         height: 130,
         colorDark : "#1b4332",
         colorLight : "#ffffff"
     });
-    }
-
+   }
     function generateMenu(filteredData) {
         const container = document.getElementById('menuContent');
         container.innerHTML = '';
